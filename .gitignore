@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# VS Code - configurações locais do usuário
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Arquivos temporários e de backup
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.temp
+
+# Logs
+*.log
+
+# Arquivos temporários comuns de editores
+.idea/
