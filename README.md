@@ -71,12 +71,12 @@ flowchart LR
 
 | Seção | Documento | Descrição |
 |---|---|---|
-| 01 – Introdução | [Propósito e escopo](docs/01-indrotucao/proposito_escopo.md) | Problema, objetivos, escopo e contexto |
-| 01 – Introdução | [Glossário](docs/01-indrotucao/glossario.md) | Termos e siglas usados na documentação |
-| 02 – Requisitos | [Requisitos](docs/02-requisitos/requisitos.md) | Requisitos funcionais, de segurança e arquiteturais |
-| 03 – Arquitetura | [Visão geral](docs/03-arquitetura/visao_geral.md) | Princípios, camadas, decisões e avaliação |
-| 03 – Arquitetura | [Contexto (C4)](docs/03-arquitetura/contexto.md) | Diagramas de Contexto e Containers |
-| 03 – Arquitetura | [Componentes](docs/03-arquitetura/componentes.md) | Componentes, contratos, modelo de dados e fluxos |
+| 01 – Introdução | [Propósito e escopo](docs/01-indrotucao/1.1-proposito_escopo.md) | Problema, objetivos, escopo e contexto |
+| 01 – Introdução | [Glossário](docs/01-indrotucao/1.0-glossario.md) | Termos e siglas usados na documentação |
+| 02 – Requisitos | [Requisitos](docs/02-requisitos/2.1-requisitos.md) | Requisitos funcionais, de segurança e arquiteturais |
+| 03 – Arquitetura | [Visão geral](docs/03-arquitetura/3.1-visao_geral.md) | Princípios, camadas, decisões e avaliação |
+| 03 – Arquitetura | [Contexto (C4)](docs/03-arquitetura/3.2-contexto.md) | Diagramas de Contexto e Containers |
+| 03 – Arquitetura | [Componentes](docs/03-arquitetura/3.3-componentes.md) | Componentes, contratos, modelo de dados e fluxos |
 
 > **Leitura sugerida:** Propósito e escopo → Glossário → Requisitos → Visão geral → Contexto → Componentes.
 
@@ -96,14 +96,14 @@ arquitetura/
 ├── README.md
 └── docs/
     ├── 01-indrotucao/
-    │   ├── proposito_escopo.md
-    │   └── glossario.md
+    │   ├── 1.1-proposito_escopo.md
+    │   └── 1.0-glossario.md
     ├── 02-requisitos/
-    │   └── requisitos.md
+    │   └── 2.1-requisitos.md
     └── 03-arquitetura/
-        ├── visao_geral.md
-        ├── contexto.md
-        └── componentes.md
+        ├── 3.1-visao_geral.md
+        ├── 3.2-contexto.md
+        └── 3.3-componentes.md
 ```
 
 

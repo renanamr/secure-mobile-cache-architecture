@@ -10,25 +10,25 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
             
         }
 
-        appMobile = softwareSystem "Aplicacao Mobile (Host)" "Aplicativo iOS/Android que embarca a biblioteca como dependencia e consome sua API publica." {
+        appMobile = softwareSystem "Aplicação Mobile (Host)" "Aplicativo iOS/Android que embarca a biblioteca como dependência e consome sua API pública." {
             tags "Externo"
         }
 
-        backendApi = softwareSystem "API Backend" "Servico REST/HTTP consumido pela aplicacao; fonte de verdade dos dados retornados em JSON." {
+        backendApi = softwareSystem "API Backend" "Serviço REST/HTTP consumido pela aplicação; fonte dos dados retornados em JSON." {
             tags "Externo"
         }
 
-        androidKeystore = softwareSystem "Android Keystore" "Provedor nativo do Android para geracao e armazenamento de chaves em hardware seguro (TEE/StrongBox)." {
+        androidKeystore = softwareSystem "Android Keystore" "Provedor nativo do Android para geração e armazenamento de chaves em hardware seguro (TEE/StrongBox)." {
             tags "Externo,Seguranca"
         }
 
-        iosKeychain = softwareSystem "iOS Keychain" "Provedor nativo do iOS para armazenamento seguro de credenciais e chaves, com suporte a Secure Enclave." {
+        iosKeychain = softwareSystem "iOS Keychain" "Provedor nativo do iOS para armazenamento seguro de credenciais e chaves." {
             tags "Externo,Seguranca"
         }
 
         # ===================== SISTEMA EM FOCO =====================
 
-        cacheLib = softwareSystem "Biblioteca de Cache Seguro" "Biblioteca, em conformidade com a OWASP, responsável por realizar chamadas HTTP, cachear com seguranca respostas de GET e validar integridade/expiração." {
+        cacheLib = softwareSystem "Biblioteca de Cache Seguro" "Biblioteca, em conformidade com a OWASP, responsável por realizar chamadas HTTP gerenciando o cache com segurança." {
 
             properties {
                 "MASVS-NETWORK" "Exige HTTPS/TLS em toda chamada; suporta Certificate/Public Key Pinning configuravel pelo app host; falha de forma segura (fail-closed)."
@@ -37,9 +37,9 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                 "MASVS-PRIVACY" "Cada entrada de cache e classificada obrigatoriamente como sensivel ou nao sensivel no momento da gravacao."
             }
 
-            sdkCore = container "SDK Core" "Artefato único distribuído e integrado ao binário da aplicação (biblioteca estatica/dinamica)" "Biblioteca / SDK" {
+            sdkCore = container "SDK Core" "Artefato único distribuído e integrado ao binário da aplicação" "Biblioteca / SDK" {
 
-                facade = component "Cache Facade" "Ponto unico de entrada publico da biblioteca. Expoe as 5 operacoes HTTP e recebe, a cada chamada, a estrategia de cache desejada pelo desenvolvedor." "Interface Publica (Facade Pattern)" {
+                facade = component "Cache Facade" "Ponto único de entrada para requisições à biblioteca. Abstraindo implementações." "Interface Publica (Facade Pattern)" {
                     tags "Core"
                     properties {
                         "Assinatura" "get<T>(endpoint, options: CacheOptions): Result<T> | post<T>(endpoint, body): Result<T> | put<T>(endpoint, body): Result<T> | delete<T>(endpoint): Result<T> | patch<T>(endpoint, body): Result<T>"
@@ -47,7 +47,7 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                     }
                 }
 
-                httpClient = component "HTTP Client Module" "Executa as chamadas HTTP GET/POST/PUT/DELETE/PATCH. Aceita exclusivamente esquema HTTPS e recusa qualquer URL em HTTP puro. Permite configurar Certificate/Public Key Pinning." "Adaptador de Rede" {
+                httpClient = component "HTTP Client Module" "Executa as chamadas HTTP, aceitando exclusivamente esquema HTTPS e permite configurar Certificate Pinning." "Adaptador de Rede" {
                     tags "Rede"
                     properties {
                         "Assinatura" "execute(request: HttpRequest): HttpResponse | configurePinning(pins: List<PinConfig>): void"
@@ -56,7 +56,7 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                     }
                 }
 
-                orchestrator = component "Cache Orchestrator" "Aplica cache somente para GET. Decide, por chamada, entre CACHE_FIRST e NETWORK_FIRST_FALLBACK_CACHE, coordenando Policy Engine, Repository, Validator, Cryptography Engine e HTTP Client." "Orquestrador (Strategy Pattern)" {
+                orchestrator = component "Cache Orchestrator" "Orquestra a comunicação entre os diversos componentes para o gerenciamento do cache." "Orquestrador (Strategy Pattern)" {
                     tags "Core"
                     properties {
                         "Assinatura" "resolve(request: GetRequest, options: CacheOptions): Result<T>"
@@ -64,15 +64,15 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                     }
                 }
 
-                policyEngine = component "Cache Policy Engine" "Define e resolve, por chave/padrao de endpoint, o TTL e a classificacao de sensibilidade configurados pelo desenvolvedor." "Motor de Politicas" {
+                policyEngine = component "Cache Policy Engine" "Resolve a política de TTL, armazenamento e criptografia do cache. Com base em configurações do desenvolvedor e da API." "Motor de Politicas" {
                     tags "Core"
                     properties {
                         "Assinatura" "definePolicy(keyPattern: String, ttl: Duration, sensitive: Boolean): void | resolvePolicy(cacheKey: String): CachePolicy"
                     }
                 }
 
-                validator = component "Integrity and Expiration Validator" "Verifica, antes de qualquer retorno de cache, se a entrada esta expirada (TTL vs timestamp) e se esta corrompida/adulterada (codigo de integridade)." "Validador" {
-                    tags "Validacao"
+                validator = component "Integrity and Expiration Validator" "Verifica se os dados dos cache estão expirados, com TTL expirado ou se esta corrompido/adulterado." "Validador" {
+                    tags "Validação"
                     properties {
                         "Assinatura" "isExpired(entry: CacheEntry, policy: CachePolicy): Boolean | isCorrupted(entry: CacheEntry): Boolean"
                         "Integridade" "Padrao sugerido: HMAC-SHA-256 sobre o ciphertext, com chave derivada via Key Management Module (supera checksum simples, que nao detecta adulteracao intencional). Alternativas: tag de autenticacao nativa do AES-GCM (AEAD, dispensa HMAC separado) ou assinatura digital ECDSA quando o cache precisar ser verificado por outra parte confiavel."
@@ -80,10 +80,10 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                 }
 
                 validatorRoot = component "Root Integrity Validator" "Verifica se o app não está em modo root/jailbreak para evitar vazamento de dados" "Validador" {
-                    tags "Validacao"
+                    tags "Validação"
                 }
 
-                cryptoEngine = component "Cryptography Engine" "Cifra e decifra os payloads com algoritmo simetrico AES (minimo AES-256) ou de nivel de seguranca equivalente/superior, gerando IV/nonce aleatorio e unico a cada operacao." "Motor Criptografico" {
+                cryptoEngine = component "Cryptography Engine" "Cifra e decifra os payloads com algoritmo AES-256-GCM AEAD ou de nível de segurança equivalente/superior, gerando também o nonce." "Motor Criptografico" {
                     tags "Seguranca"
                     properties {
                         "Assinatura" "encrypt(plainText: bytes, key: SecretKeyRef): EncryptedPayload | decrypt(payload: EncryptedPayload, key: SecretKeyRef): bytes | generateIV(): bytes"
@@ -92,7 +92,7 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                     }
                 }
 
-                keyManager = component "Key Management Module" "Abstrai geracao, armazenamento e recuperacao da chave mestra, delegando a persistencia ao provedor seguro nativo da plataforma, sem nunca expor o material bruto da chave a camada de aplicacao." "Gerenciador de Chaves (Abstracao de Keystore/Keychain)" {
+                keyManager = component "Key Management Module" "Abstrai gerenciamento da chave mestra, delegando a persistência ao provedor seguro nativo da plataforma." "Gerenciador de Chaves (Abstracao de Keystore/Keychain)" {
                     tags "Seguranca"
                     properties {
                         "Assinatura" "generateKey(alias: String): KeyRef | getKey(alias: String): SecretKeyRef | rotateKey(alias: String): KeyRef | deleteKey(alias: String): void"
@@ -100,15 +100,15 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
                     }
                 }
 
-                serializer = component "Data Serializer and Classifier" "Converte o corpo JSON da resposta HTTP para/de representacao binaria canonica e anexa os metadados de cache (chave, sensibilidade, timestamp), sem nunca persistir o JSON em claro." "Serializador/Classificador" {
+                serializer = component "Data Serializer and Classifier" "Converte o corpo JSON da resposta HTTP para representação binária a ser armazenada." "Serializador/Classificador" {
                     tags "Core"
                     properties {
-                        "Assinatura" "toCacheable(json: String, sensitive: Boolean): CacheableData | fromCacheable(data: CacheableData): String"
+                        "Assinatura" "toCacheable(json: String): CacheableData | fromCacheable(data: CacheableData): String"
                     }
                 }
 
-                repository = component "Cache Repository" "Persiste e recupera, no armazenamento local do dispositivo, apenas os blobs ja cifrados e seus metadados; nunca grava dado em claro em disco." "Adaptador de Persistencia" {
-                    tags "Persistencia"
+                repository = component "Cache Repository" "Salva e recupera o cache do armazenamento local do dispositivo." "Adaptador de Persistencia" {
+                    tags "Persistência"
                     properties {
                         "Assinatura" "save(key: String, entry: CacheEntry): void | read(key: String): CacheEntry? | delete(key: String): void | clearExpired(): void"
                     }
@@ -120,25 +120,24 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
 
         dev -> appMobile "Desenvolve o app e integra com biblioteca"
         dev -> facade "Configura politicas de cache, TTL, sensibilidade e pinning por endpoint."
-        appMobile -> facade "Invoca Requisições HTTP; Salva/Recupera chaves e credenciais; Solicita verificação de expiração e integridade de cache"
+        appMobile -> sdkCore "Invoca Requisições HTTP; Salva/Recupera chaves e credenciais; Solicita varredura de cache"
+        appMobile -> facade "Invoca Requisições HTTP, credenciais e validações"
         facade -> httpClient "Encaminha diretamente POST/PUT/DELETE/PATCH (sem cache)"
-        facade -> orchestrator "Encaminha GET informando CacheOptions (estrategia, TTL, sensibilidade)"
-        facade -> orchestrator "Solicita varredura geral para validar integridade e expiração das entradas do cache" {
-            tags "Opcional"
-        }
+        facade -> orchestrator "Encaminha GET informando configurações de Cache"
+        facade -> orchestrator "Solicita varredura geral para validar integridade e expiração das entradas do cache"
         facade -> keyManager "Solicita armazenamento e recuperação segura de credenciais e/ou chaves"
-        appMobile -> validatorRoot "Solicita verificação de modo root/jailbreak"
-        orchestrator -> policyEngine "Resolve TTL e sensibilidade da chave de cache"
-        orchestrator -> repository "Le/escreve a entrada de cache (blob cifrado + metadados)"
-        orchestrator -> validator "Solicita validacao de expiracao e integridade da entrada"
-        orchestrator -> serializer "Serializa/desserializa o corpo JSON e aplica a classificacao de sensibilidade"
-        orchestrator -> cryptoEngine "Solicita cifragem (ao salvar) ou decifragem (ao ler) do payload"
+        facade -> validatorRoot "Solicita verificação de modo root/jailbreak"
+        orchestrator -> policyEngine "Solicita resolução de política de cache"
+        orchestrator -> repository "Lê/escreve a entrada de cache (blob cifrado + metadados)"
+        orchestrator -> validator "Solicita validação de validade e integridade de cache"
+        orchestrator -> serializer "Solicita serialização/desserialização do corpo dos dados JSON"
+        orchestrator -> cryptoEngine "Solicita operações de cifragem/decifragem e acesso as credenciais"
         orchestrator -> httpClient "Executa a chamada GET a rede (cache ausente/invalido/expirado ou estrategia NETWORK_FIRST)"
         validator -> cryptoEngine "Recalcula o codigo de integridade (HMAC/tag AEAD) para comparacao"
-        cryptoEngine -> keyManager "Solicita a chave simetrica para a operacao (nunca manipula o material bruto)"
-        keyManager -> androidKeystore "Gera/armazena/recupera a chave em hardware seguro (build Android)"
-        keyManager -> iosKeychain "Gera/armazena/recupera a chave em hardware seguro (build iOS)"
-        httpClient -> backendApi "Executa requisicoes via HTTPS/TLS com Certificate/Public Key Pinning"
+        cryptoEngine -> keyManager "Solicita a chave simétrica para a operação"
+        keyManager -> androidKeystore "Gerencia chave em hardware seguro (build Android)"
+        keyManager -> iosKeychain "Gerencia a chave em hardware seguro (build iOS)"
+        httpClient -> backendApi "Executa requisições via HTTPS/TLS com Certificate Pinning"
     }
 
     views {
@@ -158,60 +157,143 @@ workspace "Biblioteca de Cache Seguro para Aplicacoes Mobile" "Modelo C4 (Contex
             autoLayout lr
         }
 
-dynamic sdkCore "04-DynamicCacheFirst" "Fluxo de leitura - estratégia CACHE_FIRST (cache válido)" {
+
+dynamic sdkCore "04-DynamicCacheFirst" "Fluxo de leitura - estratégia CACHE_FIRST (cache válido ou recuperação pela rede)" {
+
     appMobile -> facade "GET /recurso (strategy = CACHE_FIRST)"
-    facade -> orchestrator "Encaminha leitura"
-    orchestrator -> policyEngine "Resolve TTL/sensibilidade da chave"
-    orchestrator -> repository "Busca entrada de cache existente"
-    orchestrator -> validator "Valida expiração e integridade"
-    validator -> cryptoEngine "Recalcula código de integridade"
-    orchestrator -> cryptoEngine "Decifra o payload"
-    cryptoEngine -> keyManager "Recupera a chave simétrica"
-    orchestrator -> serializer "Reconstrói o JSON a partir dos dados decifrados"
-    orchestrator -> facade "Retorna dado do cache"
+
+    facade -> orchestrator "resolve(endpoint, queryParams, options)"
+
+    orchestrator -> cryptoEngine "Gera cacheKey a partir do endpoint e queryParams"
+
+    cryptoEngine -> orchestrator "Retorna cacheKey"
+
+    orchestrator -> repository "Busca entrada de cache (read)"
+
+    repository -> orchestrator "Retorna CacheEntry"
+
+    orchestrator -> validator "Verifica TTL, expiração e integridade da entrada"
+
+    validator -> orchestrator "Retorna resultados das validações"
+
+    orchestrator -> cryptoEngine "Decifra payload (decrypt)"
+
+    cryptoEngine -> orchestrator "Retorna dados decifrados (rawBytes)"
+
+    orchestrator -> serializer "Desserializa dados armazenados (fromCacheable)"
+
+    serializer -> orchestrator "Retorna corpo JSON (jsonBody)"
+
+    orchestrator -> facade "Retorna RequestResult (CacheOrigin.cacheLocal)"
+
     facade -> appMobile "Retorna resposta (origem: cache)"
+
+    orchestrator -> httpClient "Executa GET via HTTPS (cache ausente ou inválido)"
+
+    httpClient -> backendApi "GET https://... (TLS + Pinning)"
+
+    backendApi -> httpClient "Retorna HttpResponse"
+
+    httpClient -> orchestrator "Retorna resposta HTTP"
+
+    orchestrator -> policyEngine "Resolve política de cache (resolvePolicy)"
+
+    policyEngine -> orchestrator "Retorna CachePolicy"
+
+    orchestrator -> serializer "Serializa resposta HTTP para armazenamento (toCacheable)"
+
+    serializer -> orchestrator "Retorna CacheableData"
+
+    orchestrator -> cryptoEngine "Cifra dados (encrypt)"
+
+    cryptoEngine -> orchestrator "Retorna EncryptedPayload"
+
+    orchestrator -> repository "Salva entrada de cache (save, quando policy.saveCache == true)"
+
+    orchestrator -> facade "Retorna RequestResult (CacheOrigin.network)"
+
+    facade -> appMobile "Retorna resposta (origem: rede)"
+
     autoLayout lr
-}  
+}
+ 
     
 
+
+
 dynamic sdkCore "05-DynamicNetworkFirstFallback" "Fluxo de leitura - estratégia NETWORK_FIRST_FALLBACK_CACHE (falha de rede)" {
+
     appMobile -> facade "GET /recurso (strategy = NETWORK_FIRST_FALLBACK_CACHE)"
-    facade -> orchestrator "Encaminha leitura"
+
+    facade -> orchestrator "resolve(endpoint, queryParams, options)"
+
     orchestrator -> httpClient "Executa GET via HTTPS"
+
     httpClient -> backendApi "GET https://... (TLS + Pinning)"
-    backendApi -> httpClient "Timeout / erro de rede / 5xx"
-    httpClient -> orchestrator "Propaga falha de rede"
-    orchestrator -> repository "Busca cache local como fallback"
-    orchestrator -> validator "Valida expiração e integridade do cache de fallback"
-    orchestrator -> cryptoEngine "Decifra o payload de fallback"
-    orchestrator -> facade "Retorna dado do cache (fallback)"
+
+    backendApi -> httpClient "Retorna exceção de rede (timeout, erro de conexão ou falha HTTP)"
+
+    httpClient -> orchestrator "Propaga exceção de rede"
+
+    orchestrator -> cryptoEngine "Gera cacheKey a partir do endpoint e queryParams"
+
+    cryptoEngine -> orchestrator "Retorna cacheKey"
+
+    orchestrator -> repository "Busca entrada de cache (read)"
+
+    repository -> orchestrator "Retorna CacheEntry"
+
+    orchestrator -> validator "Verifica TTL, expiração e integridade da entrada"
+
+    validator -> orchestrator "Retorna resultados das validações"
+
+    orchestrator -> policyEngine "Verifica se a estratégia permite utilizar cache expirado (allowStaleCache)"
+
+    policyEngine -> orchestrator "Retorna permissão de uso do cache expirado"
+
+    orchestrator -> cryptoEngine "Decifra payload (decrypt)"
+
+    cryptoEngine -> orchestrator "Retorna dados decifrados (rawBytes)"
+
+    orchestrator -> serializer "Desserializa dados armazenados (fromCacheable)"
+
+    serializer -> orchestrator "Retorna corpo JSON (jsonBody)"
+
+    orchestrator -> facade "Retorna RequestResult (CacheOrigin.cacheFallback)"
+
     facade -> appMobile "Retorna resposta (origem: cache/fallback)"
+
     autoLayout lr
 }
 
-dynamic sdkCore "06-DynamicSaveCache" "Fluxo de gravação - obtenção dos dados pela rede e armazenamento seguro em cache" {
-    appMobile -> facade "GET /recurso (strategy = NETWORK_FIRST)"
-    facade -> orchestrator "Encaminha leitura"
 
-    orchestrator -> policyEngine "Resolve TTL e sensibilidade da chave"
-    orchestrator -> httpClient "Executa GET via HTTPS"
-    httpClient -> backendApi "GET https://... (TLS + Pinning)"
+dynamic sdkCore "06-DynamicSaveCache" "Fluxo de gravação - obtenção dos dados pela rede e armazenamento seguro em cache (Ex: Android)" {
+    appMobile -> facade "Solicita HTTP GET"
+    facade -> orchestrator "Encaminha requisição"
+
+    orchestrator -> httpClient "Solicita GET via HTTPS"
+    httpClient -> backendApi "Executa GET https://... (TLS + Pinning)"
     backendApi -> httpClient "Retorna resposta HTTP 200 + JSON"
     httpClient -> orchestrator "Retorna resposta HTTP"
+    
+    orchestrator -> policyEngine "Envia dados da API e configurções de estrtégias"
+    policyEngine -> orchestrator "Retorna política de TLL, Save, MaxStorage e se há dados sensíveis"
 
-    orchestrator -> serializer "Serializa e classifica os dados"
-    serializer -> orchestrator "Retorna dados serializados + metadados de cache"
+
+    orchestrator -> serializer "Solicita serialização de dados"
+    serializer -> orchestrator "Retorna dados JSON serializados"
 
     orchestrator -> cryptoEngine "Solicita cifragem do payload"
-    cryptoEngine -> keyManager "Recupera a chave simétrica"
-    keyManager -> cryptoEngine "Retorna referência da chave"
-    cryptoEngine -> orchestrator "Retorna payload cifrado + IV/nonce + authTag"
+    cryptoEngine -> keyManager "Solicita chave simétrica via SO"
+    keyManager -> androidKeystore "Acessa estrutura do SO Android"
+    keyManager -> cryptoEngine "Retorna chave e referência"
+    cryptoEngine -> orchestrator "Retorna payload cifrado + nonce + authTag"
 
     orchestrator -> repository "Persiste entrada de cache cifrada + metadados"
     repository -> orchestrator "Confirma armazenamento"
 
     orchestrator -> facade "Retorna resposta obtida da rede"
-    facade -> appMobile "Retorna resposta (origem: rede)"
+    facade -> appMobile "Retorna informação vinda do orchestrator"
 
     autoLayout lr
 
@@ -246,11 +328,11 @@ dynamic sdkCore "06-DynamicSaveCache" "Fluxo de gravação - obtenção dos dado
                 background #c0392b
                 color #ffffff
             }
-            element "Validacao" {
+            element "Validação" {
                 background #8e44ad
                 color #ffffff
             }
-            element "Persistencia" {
+            element "Persistência" {
                 background #1e8449
                 color #ffffff
                 shape Cylinder
