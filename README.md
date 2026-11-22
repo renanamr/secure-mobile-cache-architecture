@@ -57,10 +57,11 @@ flowchart LR
     FACADE --> ORCH[Cache Orchestrator]
     ORCH --> POL[Cache Policy Engine]
     ORCH --> HTTP[HTTP Client Module]
-    ORCH --> SER[Data Serializer and Classifier]
+    ORCH --> SER[Data Serializer]
     ORCH --> CRY[Cryptography Engine]
     ORCH --> VAL[Integrity and Expiration Validator]
     ORCH --> REPO[(Cache Repository)]
+    VAL --> CRY
     CRY --> KEY[Key Management Module]
     KEY --> KS[Android Keystore / iOS Keychain]
     HTTP --> API[API Backend]
@@ -74,11 +75,16 @@ flowchart LR
 | 01 – Introdução | [Propósito e escopo](docs/01-indrotucao/1.1-proposito_escopo.md) | Problema, objetivos, escopo e contexto |
 | 01 – Introdução | [Glossário](docs/01-indrotucao/1.0-glossario.md) | Termos e siglas usados na documentação |
 | 02 – Requisitos | [Requisitos](docs/02-requisitos/2.1-requisitos.md) | Requisitos funcionais, de segurança e arquiteturais |
+| 02 – Requisitos | [Casos de uso](docs/02-requisitos/2.2-caso_uso.md) | Casos de uso esperados pela biblioteca |
 | 03 – Arquitetura | [Visão geral](docs/03-arquitetura/3.1-visao_geral.md) | Princípios, camadas, decisões e avaliação |
 | 03 – Arquitetura | [Contexto (C4)](docs/03-arquitetura/3.2-contexto.md) | Diagramas de Contexto e Containers |
 | 03 – Arquitetura | [Componentes](docs/03-arquitetura/3.3-componentes.md) | Componentes, contratos, modelo de dados e fluxos |
+| 03 – Arquitetura | [Classes](docs/03-arquitetura/3.4-classes.md) | Classes, interfaces e modelos da arquitetura |
+| 03 – Arquitetura | [Estratégias de cache](docs/03-arquitetura/3.5-estrategias.md) | Fluxos das estratégias de acesso ao cache |
+| 03 – Arquitetura | [Armazenamento](docs/03-arquitetura/3.6-armazenamento.md) | Modelo de dados e persistência do cache |
+| 03 – Arquitetura | [Casos de uso aplicados](docs/03-arquitetura/3.7-caso_uso_modulos.md) | Casos de uso associados aos módulos da arquitetura |
 
-> **Leitura sugerida:** Propósito e escopo → Glossário → Requisitos → Visão geral → Contexto → Componentes.
+> **Leitura sugerida:** Propósito e escopo → Glossário → Requisitos → Casos de uso → Visão geral → Contexto → Componentes → Classes → Estratégias de cache → Armazenamento → Casos de uso aplicados.
 
 
 ## Avaliação e validação
@@ -99,11 +105,16 @@ arquitetura/
     │   ├── 1.1-proposito_escopo.md
     │   └── 1.0-glossario.md
     ├── 02-requisitos/
-    │   └── 2.1-requisitos.md
+    │   ├── 2.1-requisitos.md
+    │   └── 2.2-caso_uso.md
     └── 03-arquitetura/
         ├── 3.1-visao_geral.md
         ├── 3.2-contexto.md
-        └── 3.3-componentes.md
+        ├── 3.3-componentes.md
+        ├── 3.4-classes.md
+        ├── 3.5-estrategias.md
+        ├── 3.6-armazenamento.md
+        └── 3.7-caso_uso_modulos.md
 ```
 
 
