@@ -2,13 +2,13 @@
 
 > Modelo arquitetural **independente de tecnologia** para o gerenciamento seguro de cache HTTP em aplicações móveis, fundamentado nas diretrizes do **OWASP MAS** (MASVS e MASTG).
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
-![Tipo](https://img.shields.io/badge/tipo-arquitetura%20de%20refer%C3%AAncia-blue)
+![Status](https://img.shields.io/badge/status-Em%20avaliação-yellow)
+![Tipo](https://img.shields.io/badge/tipo-Arquitetura%20de%20refer%C3%AAncia-blue)
 ![Base](https://img.shields.io/badge/base-OWASP%20MASVS-orange)
 ![PoC](https://img.shields.io/badge/PoC-Flutter-02569B)
 ![PoC](https://img.shields.io/badge/PoC-React_Native-02569B)
+![Licença](https://img.shields.io/badge/licença-Apache%202.0-green)
 
----
 
 ## Sumário
 
@@ -17,11 +17,12 @@
 - [Principais características](#principais-características)
 - [Visão rápida](#visão-rápida)
 - [Documentação](#documentação)
+- [Testes e validação](#testes-e-validação)
 - [Avaliação e validação](#avaliação-e-validação)
 - [Estrutura do repositório](#estrutura-do-repositório)
+- [Licença](#licença)
 - [Como contribuir](#como-contribuir)
 
----
 
 ## Sobre o projeto
 
@@ -83,9 +84,28 @@ flowchart LR
 | 03 – Arquitetura | [Estratégias de cache](docs/03-arquitetura/3.5-estrategias.md) | Fluxos das estratégias de acesso ao cache |
 | 03 – Arquitetura | [Armazenamento](docs/03-arquitetura/3.6-armazenamento.md) | Modelo de dados e persistência do cache |
 | 03 – Arquitetura | [Casos de uso aplicados](docs/03-arquitetura/3.7-caso_uso_modulos.md) | Casos de uso associados aos módulos da arquitetura |
+| 04 – Testes | [Visão geral e métodos](docs/04-testes/4.1-testes.md) | Estratégia, pirâmide de testes, integração, mocks e critérios de evidência |
+| 04 – Testes | [Testes unitários](docs/04-testes/4.2-testes_unitarios.md) | Casos derivados das interfaces e dos modelos, com entradas, limites e exceções |
+| 04 – Testes | [Testes OWASP](docs/04-testes/4.3-testes_owasp.md) | Validação MASVS/MASTG em dispositivos e registro de evidências |
+| 04 – Testes | [Testes ponta a ponta](docs/04-testes/4.4-testes_e2e.md) | Cenários em aplicativo real: funcionamento, segurança, robustez e desempenho |
+| 04 – Testes | [Critérios de qualidade](docs/04-testes/4.5-criterios_qualidade.md) | Cobertura, portões de qualidade, definição de pronto e rastreabilidade |
+| 04 – Testes | [Conformidade arquitetural](docs/04-testes/4.6-conformidade_arquitetural.md) | Dependências, contratos, visibilidade e execução dos fluxos esperados |
 
-> **Leitura sugerida:** Propósito e escopo → Glossário → Requisitos → Casos de uso → Visão geral → Contexto → Componentes → Classes → Estratégias de cache → Armazenamento → Casos de uso aplicados.
+> **Leitura sugerida:** Propósito e escopo → Glossário → Requisitos → Casos de uso → Visão geral → Contexto → Componentes → Classes → Estratégias de cache → Armazenamento → Casos de uso aplicados → Modelo de testes → Validação OWASP.
 
+
+## Testes e validação
+
+A documentação de testes descreve como verificar a arquitetura em diferentes níveis:
+
+- **Testes unitários:** contratos e modelos isolados, técnicas de limite, exceção e segurança.
+- **Testes de integração e contrato:** implementações reais de repositório, TLS, cofres de plataforma e adaptadores.
+- **Testes ponta a ponta:** comportamento em aplicativo real, em emuladores e dispositivos físicos.
+- **Testes OWASP:** aceitação baseada em MASVS e MASTG, com evidências registradas por cenário.
+- **Conformidade arquitetural:** regras verificáveis sobre pacotes, dependências, interfaces e fluxos.
+- **Critérios de qualidade:** cobertura, padrão de integração contínua e matriz de rastreabilidade requisito × teste.
+
+Os critérios bloqueantes incluem dados sensíveis sem criptografia, entradas adulteradas, tráfego HTTP, senhas fixas no código e violações das dependências arquiteturais.
 
 ## Avaliação e validação
 
@@ -94,12 +114,14 @@ A validação segue o **OWASP MASVS** (requisitos) e o **OWASP MASTG** (procedim
 - `MASVS-NETWORK`, `MASVS-STORAGE`, `MASVS-CRYPTO`, `MASVS-RESILIENCE` e, na implementação, `MASVS-CODE`.
 - Cenários de ciclo de vida: cache inexistente, válido, expirado, corrompido, metadados inválidos, falha na recuperação e exclusão.
 - Métricas em uso real: tempo de resposta, quantidade de requisições, consumo de rede/energia e experiência percebida.
+- Evidências padronizadas para testes OWASP e ponta a ponta, incluindo requisitos avaliados, pré-condições, passos, resultado observado e classificação.
 
 ## Estrutura do repositório
 
 ```text
 arquitetura/
 ├── README.md
+├── LICENSE
 └── docs/
     ├── 01-indrotucao/
     │   ├── 1.1-proposito_escopo.md
@@ -107,15 +129,26 @@ arquitetura/
     ├── 02-requisitos/
     │   ├── 2.1-requisitos.md
     │   └── 2.2-caso_uso.md
-    └── 03-arquitetura/
-        ├── 3.1-visao_geral.md
-        ├── 3.2-contexto.md
-        ├── 3.3-componentes.md
-        ├── 3.4-classes.md
-        ├── 3.5-estrategias.md
-        ├── 3.6-armazenamento.md
-        └── 3.7-caso_uso_modulos.md
+    ├── 03-arquitetura/
+    │   ├── 3.1-visao_geral.md
+    │   ├── 3.2-contexto.md
+    │   ├── 3.3-componentes.md
+    │   ├── 3.4-classes.md
+    │   ├── 3.5-estrategias.md
+    │   ├── 3.6-armazenamento.md
+    │   └── 3.7-caso_uso_modulos.md
+    └── 04-testes/
+        ├── 4.1-testes.md
+        ├── 4.2-testes_unitarios.md
+        ├── 4.3-testes_owasp.md
+        ├── 4.4-testes_e2e.md
+        ├── 4.5-criterios_qualidade.md
+        └── 4.6-conformidade_arquitetural.md
 ```
+
+## Licença
+
+Este projeto é distribuído sob a **Apache License 2.0**. Consulte o arquivo [LICENSE](LICENSE) para os termos completos.
 
 
 ## Como contribuir
